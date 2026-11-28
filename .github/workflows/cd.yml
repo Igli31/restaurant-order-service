@@ -9,8 +9,8 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy order-service to ${{ github.ref_name }}
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/development' || github.ref == 'refs/heads/testing')
+    name: Deploy order-service to ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/development' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/main')
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 15
     concurrency:
@@ -22,7 +22,7 @@ jobs:
     env:
       # A local reusable workflow uses the same commit as its caller.
       IMAGE_TAG: sha-${{ github.sha }}
-      DEPLOY_NAMESPACE: ${{ github.ref_name }}
+      DEPLOY_NAMESPACE: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
 
     steps:
       - name: Check out the exact published commit
@@ -34,7 +34,7 @@ jobs:
       - name: Check runner tools and cluster access
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:DEPLOY_NAMESPACE -notin @('development', 'testing')) { throw 'Unsupported deployment namespace.' }
+          if ($env:DEPLOY_NAMESPACE -notin @('development', 'testing', 'production')) { throw 'Unsupported deployment namespace.' }
           Get-Command helm, kubectl -ErrorAction Stop | Select-Object Name, Source
           $helmVersion = helm version --short
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
