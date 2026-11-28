@@ -2,7 +2,7 @@ name: Publish order image
 
 on:
   push:
-    branches: [development, testing]
+    branches: [development, testing, main]
 
 permissions:
   contents: read
@@ -50,6 +50,6 @@ jobs:
           docker push "$IMAGE_NAME:$GITHUB_REF_NAME"
 
   deploy-environment:
-    name: Deploy ${{ github.ref_name }}
+    name: Deploy ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
     needs: publish
     uses: ./.github/workflows/cd.yml
