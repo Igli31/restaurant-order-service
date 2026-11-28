@@ -1,0 +1,6 @@
+# Production uses Services and storage in its own namespace.
+# CD overrides this fallback with the exact image published from main.
+image:
+  tag: sha-d970d0469e9219c45657a557d12fc3489f71b4e8
+
+menuServiceUrl: http://restaurant-menu:8081
